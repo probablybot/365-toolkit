@@ -1,0 +1,9 @@
+# Script output contains customer identifiers and sign-in data. Never commit it.
+BreachHunt_*/
+*.csv
+*.zip
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
