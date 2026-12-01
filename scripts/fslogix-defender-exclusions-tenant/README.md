@@ -7,9 +7,7 @@ Creates or updates an Intune endpoint security policy that holds the Microsoft D
 
 > **Status:** testing. Not yet validated against a live tenant. Validate in a test tenant or against a test group before relying on it.
 
-For a single host (golden image, scripted action, one-off fix), use the host-level script instead: [fslogix-defender-exclusions](../fslogix-defender-exclusions/).
-
-## Why tenant-wide instead of per host
+## Why an Intune policy instead of a local script
 
 - **Tamper protection.** With tamper protection on, exclusions can only be added or changed when they meet Microsoft's conditions for tamper-protected exclusions. Exclusions delivered by Intune are the supported way to meet them; `Add-MpPreference` on the host may be ignored.
 - **No overwrite.** Intune merges path and process exclusions from every assigned policy into one list on each device, so this policy adds to your existing exclusions.
@@ -45,7 +43,7 @@ Only the VHD/VHDX files in the Temp folders are excluded, never the Temp folders
 
 ## What the tenant script can't see
 
-The host-level script reads each machine's configuration. A tenant-wide policy can't, so:
+A tenant-wide policy can't read each host's FSLogix configuration, so:
 
 - **Share paths must be supplied** with `-ShareRoot`. They must match `VHDLocations` / `CCDLocations` on the hosts exactly: FQDN, short name, IP and DFS namespace paths are not interchangeable.
 - **Non-default locations aren't detected.** If a host has a moved profiles folder (`-ProfilesRoot`) or a custom Cloud Cache `CacheDirectory` / `ProxyDirectory` (`-AdditionalPath`), pass it in.
@@ -97,7 +95,20 @@ Connect-MgGraph -TenantId <tenant-id> -Scopes DeviceManagementConfiguration.Read
 
 ## Verifying on a host
 
-After the policy has synced to a session host, run the host-level script there with `-WhatIf`. If it reports **All FSLogix exclusions already present**, the policy landed and the share paths match what the host uses. Policy status per device is also in the Intune admin center under **Endpoint security > Antivirus**.
+After the policy has synced to a session host, check the effective exclusions there from an elevated PowerShell session:
+
+```powershell
+(Get-MpPreference).ExclusionPath | Where-Object { $_ -match 'FSLogix|\.VHD' }
+(Get-MpPreference).ExclusionProcess
+```
+
+Then confirm the share entries use the same path form the host uses:
+
+```powershell
+Get-ItemProperty HKLM:\SOFTWARE\FSLogix\Profiles | Select-Object VHDLocations, CCDLocations
+```
+
+If `Get-MpPreference` returns `N/A: Must be an administrator to view exclusions` from an elevated session, exclusions are hidden from local admins on that device; check in the Defender portal instead. Policy status per device is also in the Intune admin center under **Endpoint security > Antivirus**.
 
 ## Not covered by this script
 
