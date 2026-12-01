@@ -6,6 +6,8 @@ Adds the Microsoft Defender Antivirus exclusions that FSLogix needs, translated 
 
 > **Status:** testing. Not yet validated on a live session host. Run with `-WhatIf` and validate on one host before rolling out.
 
+To deploy the same exclusions to every session host through an Intune policy instead, use the tenant-wide script: [fslogix-defender-exclusions-tenant](../fslogix-defender-exclusions-tenant/).
+
 > [!CAUTION]
 > **This script changes the host it runs on.** It adds local Defender exclusions. It does not change the tenant, and it never removes existing exclusions.
 
