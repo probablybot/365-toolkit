@@ -1,6 +1,6 @@
 # Microsoft 365 Security Toolkit
 
-PowerShell scripts for security fact-finding and incident response in Microsoft 365, Entra ID and Azure tenants.
+PowerShell scripts for security fact-finding, incident response and hardening in Microsoft 365, Entra ID and Azure tenants and the Windows hosts in them.
 
 > **Status:** testing. Scripts here are being validated before release. Do not rely on them in a live incident until they are marked as validated below.
 
@@ -9,6 +9,7 @@ PowerShell scripts for security fact-finding and incident response in Microsoft 
 | Script | Purpose | Changes the tenant? | Status |
 |---|---|---|---|
 | [tenant-breach-hunt](scripts/tenant-breach-hunt/) | Zero-knowledge first-step triage for Entra ID and Azure: snapshots attacker-relevant state before cleanup, learns the tenant's normal sign-in patterns, finds compromised accounts, attacker IPs and app backdoors, and pivots from them. Outputs a ranked containment list. | No (read-only, enforced) | Testing (v2.0.0-test) |
+| [fslogix-defender-exclusions](scripts/fslogix-defender-exclusions/) | Adds the Microsoft Defender Antivirus exclusions FSLogix needs, translated from Microsoft's FSLogix prerequisites article into syntax Defender honors. Discovers container shares from the FSLogix config. The README lists the article items Defender cannot exclude. | No tenant changes. **Changes the host:** adds local Defender exclusions | Testing |
 
 Each script folder has its own README with requirements, usage and output.
 
